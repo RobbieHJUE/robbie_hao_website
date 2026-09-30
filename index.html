@@ -153,7 +153,7 @@
   .btn:hover { background: var(--accent); }
   .prose a.btn { color: var(--bg); text-decoration: none; }
 
-  /* ---------- hero figure: Almgren-Chriss schedule ---------- */
+  /* ---------- figure cards (hero matrix, Almgren-Chriss widget) ---------- */
   .fig {
     background: var(--surface);
     border: 1px solid var(--line); border-radius: 14px;
@@ -187,6 +187,36 @@
   .fig .read { text-align: right; line-height: 1.15; }
   .fig .read output { display: block; font-size: 30px; font-weight: 700; font-stretch: 112%; color: var(--mark); }
   .fig .read span { font-size: 13.5px; color: var(--ink-2); }
+
+  .hero-fig .matrix {
+    display: grid; grid-template-columns: auto 1fr 1fr; gap: 6px;
+    margin-top: 18px; font-size: 13.5px; color: var(--ink-2);
+  }
+  .hero-fig .mx-corner { display: flex; flex-direction: column; justify-content: flex-end; line-height: 1.25; padding: 0 10px 6px 0; font-size: 12.5px; }
+  .hero-fig .mx-corner span:first-child { color: var(--ink); font-weight: 650; }
+  .hero-fig .mx-corner span:last-child::before { content: "\2192\00a0"; }
+  .hero-fig .mx-col { align-self: end; padding: 0 0 6px 12px; }
+  .hero-fig .mx-row { align-self: center; padding-right: 10px; max-width: 7.5em; line-height: 1.25; }
+  .hero-fig .mx-cell {
+    padding: 14px 12px 12px; border-radius: 8px; line-height: 1.2;
+    border: 1px solid var(--line); background: var(--bg);
+  }
+  .hero-fig .mx-cell b { display: block; font-size: 30px; font-weight: 700; font-stretch: 112%; color: var(--ink); letter-spacing: -0.02em; }
+  .hero-fig .mx-cell span { display: block; margin-top: 4px; font-size: 12.5px; }
+  .hero-fig .mx-cell.ok  { background: var(--accent-soft); border-color: transparent; }
+  .hero-fig .mx-cell.ok b { color: var(--accent); }
+  .hero-fig .mx-cell.bad { background: var(--mark); border-color: transparent; }
+  .hero-fig .mx-cell.bad b, .hero-fig .mx-cell.bad span { color: #fff; }
+  :root[data-theme="dark"] .hero-fig .mx-cell.bad b, :root[data-theme="dark"] .hero-fig .mx-cell.bad span { color: #0C1422; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .hero-fig .mx-cell.bad b, :root:not([data-theme="light"]) .hero-fig .mx-cell.bad span { color: #0C1422; } }
+  .hero-fig .finding { font-family: var(--serif); font-size: 16.5px; line-height: 1.55; margin-top: 18px; }
+  .hero-fig .more {
+    display: inline-block; margin-top: 14px; font-size: 15px; font-weight: 600;
+    color: var(--accent); text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1.5px;
+  }
+
+  .fig-inline { margin-top: 36px; max-width: 560px; }
+  .fig-inline h2 { font-size: 17px; }
 
   /* ---------- sections ---------- */
   .sec {
@@ -300,50 +330,28 @@
       <p class="status">Looking for full-time roles starting summer 2027. Authorized to work in the US.</p>
     </div>
 
-    <figure class="fig">
-      <h2>How fast should a large order be sold?</h2>
-      <p class="note">Almgren–Chriss gives the closed-form schedule under linear impact. With no risk aversion it is TWAP; raising it front-loads the order, paying more impact to carry less timing risk. These are the two benchmarks my RL agents have to beat.</p>
+    <figure class="fig hero-fig">
+      <h2>Does an execution policy survive a regime it never saw?</h2>
+      <p class="note">Execution cost of a DQN policy evaluated outside its training regime, relative to a policy trained on the test regime. 30 policies (3 regimes × 5 seeds × 2 reward designs), held-out market paths in ABIDES.</p>
 
-      <svg id="ac-plot" viewBox="0 0 440 300" role="img" aria-label="Inventory remaining over the trading horizon for TWAP and for the Almgren–Chriss schedule at the selected risk aversion, with the share sold in each of ten slices below.">
-        <g class="grid">
-          <line x1="40" x2="428" y1="12"  y2="12" />
-          <line x1="40" x2="428" y1="58"  y2="58" />
-          <line x1="40" x2="428" y1="104" y2="104" />
-          <line x1="40" x2="428" y1="150" y2="150" />
-          <line x1="40" x2="428" y1="196" y2="196" />
-          <line x1="40" x2="428" y1="270" y2="270" />
-        </g>
-        <text class="tick" x="32" y="16"  text-anchor="end">100%</text>
-        <text class="tick" x="32" y="108" text-anchor="end">50%</text>
-        <text class="tick" x="32" y="200" text-anchor="end">0</text>
-        <text class="tick" x="40"  y="290">start</text>
-        <text class="tick" x="234" y="290" text-anchor="middle">halfway</text>
-        <text class="tick" x="428" y="290" text-anchor="end">end of horizon</text>
+      <!-- Values below are the rounded figures quoted in the Research section.
+           Replace the numbers in the cells with the exact ratios from your run when you have them. -->
+      <div class="matrix" role="table" aria-label="Relative execution cost by training regime and test regime">
+        <div class="mx-corner" role="columnheader"><span>trained in</span><span>tested in</span></div>
+        <div class="mx-col" role="columnheader">Calm</div>
+        <div class="mx-col" role="columnheader">High volatility</div>
 
-        <line class="half" x1="234" x2="234" y1="12" y2="270" />
-        <line class="twap" x1="40" y1="12" x2="428" y2="196" />
-        <path class="area"  id="ac-area"  d="" />
-        <path class="curve" id="ac-curve" d="" />
-        <g class="bars" id="ac-bars"></g>
-        <circle class="dot" id="ac-dot" cx="234" cy="104" r="5.5" />
-      </svg>
+        <div class="mx-row" role="rowheader">Calm</div>
+        <div class="mx-cell base" role="cell"><b>1×</b><span>in-regime baseline</span></div>
+        <div class="mx-cell ok" role="cell"><b>≈1×</b><span>transfers almost free</span></div>
 
-      <div class="legend">
-        <span><i class="l-twap"></i>TWAP</span>
-        <span><i class="l-ac"></i>Almgren–Chriss, inventory left</span>
-        <span><i class="l-bar"></i>share sold per slice</span>
+        <div class="mx-row" role="rowheader">High volatility</div>
+        <div class="mx-cell bad" role="cell"><b>≈2×</b><span>pays double in calm markets</span></div>
+        <div class="mx-cell base" role="cell"><b>1×</b><span>in-regime baseline</span></div>
       </div>
 
-      <div class="ctrl">
-        <div>
-          <label for="ac-k">Risk aversion, κT = <output id="ac-kout" for="ac-k">3.0</output></label>
-          <input id="ac-k" type="range" min="0" max="8" step="0.1" value="3" />
-        </div>
-        <div class="read">
-          <output id="ac-half" for="ac-k">79%</output>
-          <span>sold by halfway</span>
-        </div>
-      </div>
+      <p class="finding">Transfer risk is one-directional. Policies trained under high volatility carry that caution into calm markets and pay about twice the cost; calm-trained policies move into volatility at little extra cost. The same asymmetry does not appear along the liquidity axis.</p>
+      <a class="more" href="#research">View research</a>
     </figure>
   </div>
 
@@ -414,6 +422,52 @@
           <dt>Reward gaming</dt>
           <dd>Agents learned to leave 4–7% of the parent order unexecuted to exploit a linear completion penalty, which distorted cross-regime comparisons by up to 30%. I replaced the penalty with terminal settlement against the live book, using exact reward folding at γ = 1. Mean residual inventory fell from <b>22% to under 4%</b>, and cross-seed dispersion under held-out volatility stress dropped 34–55%.</dd>
         </dl>
+
+      <figure class="fig fig-inline">
+        <h2>How fast should a large order be sold?</h2>
+        <p class="note">Almgren–Chriss gives the closed-form schedule under linear impact. With no risk aversion it is TWAP; raising it front-loads the order, paying more impact to carry less timing risk. These are the two benchmarks my RL agents have to beat.</p>
+
+        <svg id="ac-plot" viewBox="0 0 440 300" role="img" aria-label="Inventory remaining over the trading horizon for TWAP and for the Almgren–Chriss schedule at the selected risk aversion, with the share sold in each of ten slices below.">
+          <g class="grid">
+            <line x1="40" x2="428" y1="12"  y2="12" />
+            <line x1="40" x2="428" y1="58"  y2="58" />
+            <line x1="40" x2="428" y1="104" y2="104" />
+            <line x1="40" x2="428" y1="150" y2="150" />
+            <line x1="40" x2="428" y1="196" y2="196" />
+            <line x1="40" x2="428" y1="270" y2="270" />
+          </g>
+          <text class="tick" x="32" y="16"  text-anchor="end">100%</text>
+          <text class="tick" x="32" y="108" text-anchor="end">50%</text>
+          <text class="tick" x="32" y="200" text-anchor="end">0</text>
+          <text class="tick" x="40"  y="290">start</text>
+          <text class="tick" x="234" y="290" text-anchor="middle">halfway</text>
+          <text class="tick" x="428" y="290" text-anchor="end">end of horizon</text>
+
+          <line class="half" x1="234" x2="234" y1="12" y2="270" />
+          <line class="twap" x1="40" y1="12" x2="428" y2="196" />
+          <path class="area"  id="ac-area"  d="" />
+          <path class="curve" id="ac-curve" d="" />
+          <g class="bars" id="ac-bars"></g>
+          <circle class="dot" id="ac-dot" cx="234" cy="104" r="5.5" />
+        </svg>
+
+        <div class="legend">
+          <span><i class="l-twap"></i>TWAP</span>
+          <span><i class="l-ac"></i>Almgren–Chriss, inventory left</span>
+          <span><i class="l-bar"></i>share sold per slice</span>
+        </div>
+
+        <div class="ctrl">
+          <div>
+            <label for="ac-k">Risk aversion, κT = <output id="ac-kout" for="ac-k">3.0</output></label>
+            <input id="ac-k" type="range" min="0" max="8" step="0.1" value="3" />
+          </div>
+          <div class="read">
+            <output id="ac-half" for="ac-k">79%</output>
+            <span>sold by halfway</span>
+          </div>
+        </div>
+      </figure>
       </article>
 
       <article class="entry">
@@ -585,7 +639,7 @@
   })();
 </script>
 
-<!-- ================= Almgren-Chriss figure ================= -->
+<!-- ================= Almgren-Chriss figure (Research section) ================= -->
 <script>
   (function () {
     var curve = document.getElementById('ac-curve');
